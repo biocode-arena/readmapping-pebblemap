@@ -1,0 +1,838 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "PebbleMap",
+  "category": "readmapping",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/nbmap.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "reference",
+      "label": "Reference",
+      "format": "FASTA",
+      "read": true
+    },
+    {
+      "id": "manifest",
+      "label": "Read manifest",
+      "format": "TSV: tech, FASTQ paths",
+      "read": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "minimizers",
+      "title": "Select reference minimizers",
+      "detail": "Minimum-hash k-mers; (k, window) = (17,7) Illumina, (15,10) ONT, (19,10) HiFi.",
+      "methods": [
+        "seeding/subsampled_seeds/minimizers"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "manifest",
+        "reference"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            8,
+            8
+          ],
+          "snippet": "exec \"$HERE/bin/nbmap\" \"$1\" \"$2\" \"$3\" \"$4\""
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            895,
+            914
+          ],
+          "snippet": "FILE* mf = fopen(manp.c_str(), \"r\");"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            931,
+            936
+          ],
+          "snippet": "load_ref(refp.c_str(), R);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            125,
+            135
+          ],
+          "snippet": "while (cnt > 0 && hb[(head + cnt - 1) % cap] >= h) cnt--;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            133,
+            135
+          ],
+          "snippet": "if (l >= k + w - 1 && cnt > 0 && pb[head] != lastp) {"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            158,
+            158
+          ],
+          "snippet": "minimizers(R.seq.data(), n, k, w, [&](u64 h, u64) { I.start[(h >> (64 - B)) + 1]++; });"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            940,
+            948
+          ],
+          "snippet": "build_index(R, 17, 7, 200, I);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            943,
+            948
+          ],
+          "snippet": "build_index(R, 15, 10, 500, I);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            946,
+            948
+          ],
+          "snippet": "build_index(R, 19, 10, 500, I);"
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "title": "Build the seed hash index",
+      "detail": "Pack seed hash suffixes and reference positions into buckets selected by hash prefixes.",
+      "methods": [
+        "reference_index/seed_hash_table/kmer_position_table"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            147,
+            166
+          ],
+          "snippet": "I.ent[I.start[b]++] = ((u64)(u32)h << 32) | (u32)p;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            193,
+            201
+          ],
+          "snippet": "if ((u32)(x >> 32) == hk) {"
+        }
+      ]
+    },
+    {
+      "id": "anchors",
+      "title": "Match read seeds",
+      "detail": "Match FASTQ reads on both strands; skip hash buckets >200 (Illumina) or >500 (long reads).",
+      "methods": [],
+      "condition": null,
+      "drops": "seeds from overfull hash buckets",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            962,
+            975
+          ],
+          "snippet": "F1.open(paths[0]);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            820,
+            838
+          ],
+          "snippet": "r.rc[i] = c < 4 ? (uint8_t)(3 - c) : (uint8_t)4;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            190,
+            204
+          ],
+          "snippet": "if (s == e || e - s > I.maxocc) return;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            190,
+            204
+          ],
+          "snippet": "out.push_back(Anchor{rp, (u32)p, R.ctg_of(rp)});"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            520,
+            523
+          ],
+          "snippet": "const uint8_t* q = o ? rd.rc.data() : rd.f.data();"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            767,
+            769
+          ],
+          "snippet": "gather(R, I, o ? rd.rc.data() : rd.f.data(), L, S.anch);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            940,
+            948
+          ],
+          "snippet": "build_index(R, 17, 7, 200, I);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            943,
+            948
+          ],
+          "snippet": "build_index(R, 15, 10, 500, I);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            946,
+            948
+          ],
+          "snippet": "build_index(R, 19, 10, 500, I);"
+        }
+      ]
+    },
+    {
+      "id": "chains",
+      "title": "Chain colinear anchors",
+      "detail": "Use dynamic programming over 30 prior anchors for Illumina or 50 for long reads; penalise diagonal drift.",
+      "methods": [
+        "candidate_selection/anchor_chaining/colinear_chaining_dp"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            217,
+            239
+          ],
+          "snippet": "for (int j = i - 1; j >= 0 && j >= i - P.H; j--) {"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            237,
+            239
+          ],
+          "snippet": "double cost = diff ? 0.01 * P.k * (double)diff + 0.5 * std::log2((double)diff) : 0.0;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            250,
+            269
+          ],
+          "snippet": "if ((int)c.a.size() < P.minanch) continue;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            940,
+            948
+          ],
+          "snippet": "P = ChainP{17, 500, 50, 30, 17.0, 1};"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            943,
+            948
+          ],
+          "snippet": "P = ChainP{15, 5000, 500, 50, 40.0, 2};"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            946,
+            948
+          ],
+          "snippet": "P = ChainP{19, 5000, 500, 50, 40.0, 2};"
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "title": "Screen short-read chains",
+      "detail": "Keep at most 16 chains scoring at least 50 % of the best; cap band half-width at 100 bp.",
+      "methods": [
+        "candidate_selection/candidate_screening/relative_score_cutoff"
+      ],
+      "condition": "If Illumina",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            525,
+            544
+          ],
+          "snippet": "if (c.score < 0.5 * top || n >= 16) break;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            534,
+            544
+          ],
+          "snippet": "int h = (int)std::min<i64>((dmax - dmin) / 2 + 16, 100);"
+        }
+      ]
+    },
+    {
+      "id": "align",
+      "title": "Align short-read candidates",
+      "detail": "Banded Smith–Waterman: match +1, mismatch −4, gap cost 6 + length; trace CIGAR and suppress overlaps.",
+      "methods": [
+        "base_level_alignment/gap_cost_model/affine_gap",
+        "base_level_alignment/substitution_scoring/fixed_mismatch_penalty",
+        "base_level_alignment/dp_strategy/window_alignment"
+      ],
+      "condition": "If Illumina",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            29,
+            29
+          ],
+          "snippet": "static const i32 MA = 1, MI = -4, GO = 6, GE = 1;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            314,
+            345
+          ],
+          "snippet": "const i32 s = (qc == rc && qc < 4) ? MA : MI;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            319,
+            330
+          ],
+          "snippet": "fo = S.Hp[u + 1] - (GO + GE);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            325,
+            330
+          ],
+          "snippet": "const i32 E = std::max(eo, ee);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            368,
+            442
+          ],
+          "snippet": "if (L - qe > 0) app(L - qe, 'S');"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            445,
+            461
+          ],
+          "snippet": "if (ov > 0 && 2 * ov > mn) {"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            544,
+            550
+          ],
+          "snippet": "if (banded_sw(q, L, cen - h, h, R, c.ctg, S.sw, a)) {"
+        }
+      ]
+    },
+    {
+      "id": "rescue",
+      "title": "Rescue mate alignments",
+      "detail": "A mate scoring at least half its length guides seed-free local alignment on the opposite strand.",
+      "methods": [
+        "paired_end_handling/mate_recovery/windowed_mate_rescue"
+      ],
+      "condition": "If no proper pair",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            651,
+            665
+          ],
+          "snippet": "if (h1 && 2 * a1.as >= L1) rescue_into(R, S, a1, r2, ins, c2);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            651,
+            665
+          ],
+          "snippet": "if (h2 && 2 * a2.as >= L2) rescue_into(R, S, a2, r1, ins, c1);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            558,
+            569
+          ],
+          "snippet": "const uint8_t* q = anchor.rev ? mate.f.data() : mate.rc.data();"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            560,
+            569
+          ],
+          "snippet": "if (banded_sw(q, L, B0, h, R, anchor.ctg, S.sw, a)) {"
+        }
+      ]
+    },
+    {
+      "id": "pair_select",
+      "title": "Select mate placements",
+      "detail": "Score pairs by summed scores minus 17 if contig, strand, orientation or fragment span is inconsistent.",
+      "methods": [],
+      "condition": "If Illumina",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            32,
+            32
+          ],
+          "snippet": "static const i32 UNPAIR_PEN = 17;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            573,
+            580
+          ],
+          "snippet": "if (a.ctg != b.ctg || a.rev == b.rev) return false;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            573,
+            580
+          ],
+          "snippet": "if (p.gs > m.ge) return false;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            573,
+            580
+          ],
+          "snippet": "return d >= ins.lo && d <= ins.hi;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            668,
+            683
+          ],
+          "snippet": "const Aln& b = c[0];"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            691,
+            702
+          ],
+          "snippet": "i32 s = c1[i].as + c2[j].as - (cs ? 0 : UNPAIR_PEN);"
+        }
+      ]
+    },
+    {
+      "id": "pair_mapq",
+      "title": "Score and buffer paired reads",
+      "detail": "MAPQ uses 3× mate-specific score margin, capped by 60× score/read length and 60; buffer primary SAM.",
+      "methods": [
+        "mapping_quality/score_margin/best_vs_second_best_score"
+      ],
+      "condition": "If Illumina",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            583,
+            589
+          ],
+          "snippet": "i64 m = diff * 3;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            583,
+            589
+          ],
+          "snippet": "i64 cap = (60 * as) / std::max(1, L);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            674,
+            683
+          ],
+          "snippet": "i64 diff = b.as - (c.size() > 1 ? c[1].as : 0);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            707,
+            718
+          ],
+          "snippet": "if (i == bi) continue;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            714,
+            727
+          ],
+          "snippet": "i64 d1 = has1 ? best - alt1 : best;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            668,
+            672
+          ],
+          "snippet": "emit_rec(W.out, R, r1.name, 1, nullptr, nullptr, 0, false, 0);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            732,
+            733
+          ],
+          "snippet": "emit_rec(W.out, R, r1.name, 1, &a, &b, mq1, proper, a.gs == s0 ? tl : -tl);"
+        }
+      ]
+    },
+    {
+      "id": "calibrate",
+      "title": "Calibrate fragment spans",
+      "detail": "Start at 0–1,500 bp; fit 0.05–99.95 % quantiles ±10 bp with ≥500 proper pairs at MAPQs ≥30; else 50–1,500 bp.",
+      "methods": [],
+      "condition": "If pairs need calibration",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            730,
+            730
+          ],
+          "snippet": "if (proper && mq1 >= 30 && mq2 >= 30) W.inserts.push_back(tl);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            870,
+            875
+          ],
+          "snippet": "if (v.size() < 500) return Ins{50, 1500};"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            874,
+            875
+          ],
+          "snippet": "i64 lo = v[(size_t)(0.0005 * n)], hi = v[std::min(n - 1, (size_t)(0.9995 * n))];"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            875,
+            875
+          ],
+          "snippet": "return Ins{std::max<i64>(0, lo - 10), hi + 10};"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            966,
+            968
+          ],
+          "snippet": "Ins ins{0, 1500};"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            980,
+            988
+          ],
+          "snippet": "ins = calibrate(ins_list);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            980,
+            988
+          ],
+          "snippet": "calibrated = true;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            980,
+            988
+          ],
+          "snippet": "ins_list.clear();"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            980,
+            988
+          ],
+          "snippet": "run_batch(R, I, P, ins, paired, A, B, nth, out, ins_list);"
+        }
+      ]
+    },
+    {
+      "id": "long_cigar",
+      "title": "Build long-read CIGARs",
+      "detail": "Build clipped M/I/D CIGARs from anchor gaps; suppress overlaps and keep the five best integer chain scores.",
+      "methods": [],
+      "condition": "If long reads",
+      "drops": "overlapping or excess candidates",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            738,
+            760
+          ],
+          "snippet": "a.as = (i32)c.score;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            749,
+            760
+          ],
+          "snippet": "ops.insert(ops.end(), (size_t)m, 'M');"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            749,
+            760
+          ],
+          "snippet": "if (dq > dr) ops.insert(ops.end(), (size_t)(dq - dr), 'I');"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            749,
+            760
+          ],
+          "snippet": "else if (dr > dq) ops.insert(ops.end(), (size_t)(dr - dq), 'D');"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            760,
+            760
+          ],
+          "snippet": "a.cigar = make_cigar(ops, a.qs, L, a.qe);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            773,
+            779
+          ],
+          "snippet": "chain_to_aln(c, P.k, L, a);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            778,
+            779
+          ],
+          "snippet": "if (cands.size() > 5) cands.resize(5);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            445,
+            461
+          ],
+          "snippet": "if (ov > 0 && 2 * ov > mn) {"
+        }
+      ]
+    },
+    {
+      "id": "long_mapq",
+      "title": "Score and report long reads",
+      "detail": "MAPQ = 60×(1−second/best)×min(1,anchors/10) from integer chain scores; emit primary SAM.",
+      "methods": [
+        "mapping_quality/chain_margin/chain_score_ratio_with_anchor_count"
+      ],
+      "condition": "If long reads",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            784,
+            790
+          ],
+          "snippet": "double m = 60.0 * (1.0 - s2 / std::max(1.0, s1));"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            788,
+            790
+          ],
+          "snippet": "if (b.nanch < 10) m *= b.nanch / 10.0;"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            789,
+            790
+          ],
+          "snippet": "int mq = (int)std::max(0.0, std::min(60.0, m));"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            780,
+            790
+          ],
+          "snippet": "emit_rec(W.out, R, rd.name, 0, nullptr, nullptr, 0, false, 0);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            780,
+            790
+          ],
+          "snippet": "emit_rec(W.out, R, rd.name, 0, &b, nullptr, mq, false, 0);"
+        },
+        {
+          "file": "src/nbmap.cpp",
+          "lines": [
+            988,
+            989
+          ],
+          "snippet": "fwrite(out.data(), 1, out.size(), of);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "minimizers"
+    ],
+    [
+      "index"
+    ],
+    [
+      "anchors"
+    ],
+    [
+      "chains"
+    ],
+    [
+      "screen"
+    ],
+    [
+      "align"
+    ],
+    [
+      "rescue"
+    ],
+    [
+      "pair_select"
+    ],
+    [
+      "pair_mapq"
+    ],
+    [
+      "calibrate"
+    ],
+    [
+      "long_cigar"
+    ],
+    [
+      "long_mapq"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 2,
+      "last_row": 9,
+      "label": "First paired batch: discard SAM, remap"
+    }
+  ],
+  "bypass": [],
+  "outputs": [
+    {
+      "id": "mappings",
+      "label": "Read mappings",
+      "format": "SAM: mapped and unmapped"
+    }
+  ]
+}
