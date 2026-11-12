@@ -22,13 +22,12 @@ Rank 12 of 21 in the readmapping Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How PebbleMap works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-It reads a FASTA reference and manifest-listed FASTQ files, stores byte-coded contigs separated by 1,000 ambiguous bases, and indexes forward-reference minimizers in hash buckets.
-Queries from both read orientations produce anchors; overfull buckets are skipped, and bounded dynamic programming chains anchors with penalties for diagonal drift.
-For Illumina reads, up to 16 candidate chains undergo banded affine-gap local alignment.
-Pair selection combines alignment scores with an inconsistency penalty and an insert window estimated from the first batch.
-When no consistent pair exists, sufficiently strong placements guide mate rescue.
-Long-read CIGARs instead encode anchor displacements directly as M, I and D operations with soft-clipped ends, without base-level alignment.
-SAM output includes coordinates, CIGARs and heuristic MAPQ from competing scores, while omitting sequence and quality.
+- Collect anchors from both read orientations, skipping overfull minimizer buckets
+- Chain anchors with bounded dynamic programming and penalties for diagonal drift
+- Refine up to 16 Illumina candidate chains with banded affine-gap local alignment
+- Rescue mates from sufficiently strong placements when no consistent pair exists
+- Encode long-read anchor displacements as M, I and D operations with soft-clipped ends, without base-level alignment
+- Write SAM with coordinates, CIGARs and heuristic MAPQ from competing scores, omitting sequence and quality
 
 ## Design compared with established tools
 

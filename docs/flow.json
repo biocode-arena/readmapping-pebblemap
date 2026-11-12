@@ -23,7 +23,7 @@
     {
       "id": "manifest",
       "label": "Read manifest",
-      "format": "TSV: tech, FASTQ paths",
+      "format": "TSV: technology, FASTQ paths",
       "read": true
     }
   ],
@@ -148,7 +148,7 @@
     {
       "id": "anchors",
       "title": "Match read seeds",
-      "detail": "Match FASTQ reads on both strands; skip hash buckets >200 (Illumina) or >500 (long reads).",
+      "detail": "Match FASTQ reads on both strands; skip hash buckets with >200 entries (Illumina) or >500 (long reads).",
       "methods": [],
       "condition": null,
       "drops": "seeds from overfull hash buckets",

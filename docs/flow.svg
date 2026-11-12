@@ -40,8 +40,8 @@
 <g data-stage="anchors">
 <rect x="16" y="386" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
 <text x="28" y="407.04" font-size="14" fill="#202c3a" font-weight="600">Match read seeds</text>
-<text x="28" y="427.32" font-size="12" fill="#56657a">Match FASTQ reads on both strands; skip hash buckets &gt;200</text>
-<text x="28" y="442.32" font-size="12" fill="#56657a">(Illumina) or &gt;500 (long reads).</text>
+<text x="28" y="427.32" font-size="12" fill="#56657a">Match FASTQ reads on both strands; skip hash buckets with &gt;200</text>
+<text x="28" y="442.32" font-size="12" fill="#56657a">entries (Illumina) or &gt;500 (long reads).</text>
 <text x="28" y="456.96" font-size="11" fill="#56657a">Drops: seeds from overfull hash buckets</text>
 </g>
 <g data-stage="chains">
@@ -116,7 +116,7 @@
 <g data-input="manifest">
 <rect x="246" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
 <text x="355" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read manifest</text>
-<text x="355" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV: tech, FASTQ paths</text>
+<text x="355" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV: technology, FASTQ paths</text>
 </g>
 <g>
 <rect x="16" y="1539" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
